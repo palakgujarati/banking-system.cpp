@@ -1,0 +1,199 @@
+
+#include <iostream>
+using namespace std;
+
+class BankAccount {
+protected:
+    int accountNumber;
+    string accountHolderName;
+
+private:
+    double balance;
+
+public:
+    BankAccount(int accNo, string name, double bal) {
+        accountNumber = accNo;
+        accountHolderName = name;
+        balance = bal;
+    }
+
+    virtual void deposit(double amount) {
+        balance += amount;
+        cout << "Deposit Successful\n";
+    }
+
+    virtual void withdraw(double amount) {
+        if (amount <= balance) {
+            balance -= amount;
+            cout << "Withdrawal Successful\n";
+        } else {
+            cout << "Insufficient Balance\n";
+        }
+    }
+
+    double getBalance() {
+        return balance;
+    }
+
+    virtual void displayAccountInfo() {
+        cout << "\nAccount Number: " << accountNumber << endl;
+        cout << "Account Holder: " << accountHolderName << endl;
+        cout << "Balance: " << balance << endl;
+    }
+
+    virtual void calculateInterest() {
+        cout << "Interest calculation not applicable\n";
+    }
+};
+//  Derived Class: SavingsAccount (Inheritance)
+class SavingsAccount : public BankAccount {
+
+private:
+    double interestRate;
+
+public:
+    SavingsAccount(int accNo, string name, double bal, double rate)
+        : BankAccount(accNo, name, bal) {
+        interestRate = rate;
+    }
+
+    void calculateInterest() {
+        double interest = getBalance() * interestRate / 100;
+        cout << "Savings Interest: " << interest << endl;
+    }
+
+    void displayAccountInfo() {
+        BankAccount::displayAccountInfo();
+        cout << "Account Type: Savings\n";
+        cout << "Interest Rate: " << interestRate << "%\n";
+    }
+};
+
+// Derived Class: CheckingAccount
+class CheckingAccount : public BankAccount {
+
+private:
+    double overdraftLimit;
+
+public:
+    CheckingAccount(int accNo, string name, double bal, double limit)
+        : BankAccount(accNo, name, bal) {
+        overdraftLimit = limit;
+    }
+
+    void withdraw(double amount) {
+        if (amount <= getBalance() + overdraftLimit) {
+            BankAccount::withdraw(amount);
+        } else {
+            cout << "Overdraft limit exceeded\n";
+        }
+    }
+
+    void displayAccountInfo() {
+        BankAccount::displayAccountInfo();
+        cout << "Account Type: Checking\n";
+        cout << "Overdraft Limit: " << overdraftLimit << endl;
+    }
+};
+
+//  Derived Class: FixedDepositAccount
+class FixedDepositAccount : public BankAccount {
+
+private:
+    int term;
+
+public:
+    FixedDepositAccount(int accNo, string name, double bal, int t)
+        : BankAccount(accNo, name, bal) {
+        term = t;
+    }
+
+    void calculateInterest() {
+        double rate = 7.0;
+        double interest = getBalance() * rate * term / (12 * 100);
+        cout << "Fixed Deposit Interest: " << interest << endl;
+    }
+
+    void displayAccountInfo() {
+        BankAccount::displayAccountInfo();
+        cout << "Account Type: Fixed Deposit\n";
+        cout << "Term: " << term << " months\n";
+    }
+};
+
+//  Main Function (Menu Driven)
+
+Demonstrates polymorphism using base class pointer.
+
+int main() {
+
+    BankAccount* accounts[10];
+    int count = 0;
+    int choice;
+
+    do {
+
+        cout << "\n------ Banking System ------\n";
+        cout << "1. Create Savings Account\n";
+        cout << "2. Create Checking Account\n";
+        cout << "3. Create Fixed Deposit Account\n";
+        cout << "4. Display All Accounts\n";
+        cout << "5. Deposit\n";
+        cout << "6. Withdraw\n";
+        cout << "7. Calculate Interest\n";
+        cout << "8. Exit\n";
+
+        cin >> choice;
+
+        if (choice == 1) {
+            accounts[count++] = new SavingsAccount(101 + count, "User", 1000, 5);
+        }
+
+        else if (choice == 2) {
+            accounts[count++] = new CheckingAccount(101 + count, "User", 2000, 500);
+        }
+
+        else if (choice == 3) {
+            accounts[count++] = new FixedDepositAccount(101 + count, "User", 5000, 12);
+        }
+
+        else if (choice == 4) {
+            for (int i = 0; i < count; i++) {
+                accounts[i]->displayAccountInfo();
+            }
+        }
+
+        else if (choice == 5) {
+            int i;
+            double amount;
+            cout << "Enter account index: ";
+            cin >> i;
+            cout << "Enter amount: ";
+            cin >> amount;
+
+            accounts[i]->deposit(amount);
+        }
+
+        else if (choice == 6) {
+            int i;
+            double amount;
+            cout << "Enter account index: ";
+            cin >> i;
+            cout << "Enter amount: ";
+            cin >> amount;
+
+            accounts[i]->withdraw(amount);
+        }
+
+        else if (choice == 7) {
+            int i;
+            cout << "Enter account index: ";
+            cin >> i;
+
+            accounts[i]->calculateInterest();
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
